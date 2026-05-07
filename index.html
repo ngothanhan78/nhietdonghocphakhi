@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nhiệt Động Học Pha Khí Nâng Cao</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1528;
+    --bg3: #141b35;
+    --panel: #192040;
+    --accent: #4fc3f7;
+    --accent2: #f57c00;
+    --accent3: #66bb6a;
+    --accent4: #ef5350;
+    --text: #e8eaf6;
+    --text2: #90a4ae;
+    --text3: #546e7a;
+    --gold: #ffd54f;
+    --purple: #ce93d8;
+    --border: rgba(79,195,247,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.75;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0;
+    width: 270px; height: 100vh;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0 0 40px 0;
+  }
+
+  .sidebar-header {
+    padding: 28px 22px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(79,195,247,0.08), rgba(245,124,0,0.06));
+  }
+
+  .sidebar-header .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sidebar-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .sidebar-header .subtitle {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .nav-section {
+    padding: 16px 0 4px;
+  }
+
+  .nav-section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 22px;
+    margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .nav-item:hover { background: rgba(79,195,247,0.06); color: var(--text); }
+  .nav-item.active {
+    background: rgba(79,195,247,0.1);
+    border-left-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .nav-item .num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text3);
+    min-width: 20px;
+  }
+
+  .nav-item.active .num { color: var(--accent); }
+
+  /* MAIN */
+  .main {
+    margin-left: 270px;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky; top: 0;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+
+  .progress-container {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .progress-bar {
+    width: 180px; height: 4px;
+    background: var(--bg3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .chapter-indicator {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    padding: 60px 60px 80px;
+    max-width: 960px;
+    animation: fadeInUp 0.4s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 80px 40px 60px;
+    max-width: 860px;
+  }
+
+  .hero .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    border: 1px solid rgba(79,195,247,0.3);
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    text-transform: uppercase;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    background: linear-gradient(135deg, #e8eaf6 0%, #4fc3f7 50%, #f57c00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero .desc {
+    font-size: 17px;
+    color: var(--text2);
+    max-width: 620px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 48px;
+    text-align: left;
+  }
+
+  .hero-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .hero-card:hover { border-color: rgba(79,195,247,0.4); }
+
+  .hero-card .icon { font-size: 28px; margin-bottom: 10px; }
+
+  .hero-card h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .hero-card p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* SECTION HEADER */
+  .section-header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 28px;
+  }
+
+  .section-header .chapter-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .section-header p {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  /* CONTENT ELEMENTS */
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin: 36px 0 14px;
+  }
+
+  h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 24px 0 10px;
+  }
+
+  p { margin-bottom: 16px; color: var(--text); }
+
+  .equation-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 28px;
+    margin: 24px 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    overflow-x: auto;
+  }
+
+  .equation-block .eq-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .equation-block .eq-main {
+    font-size: 18px;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .equation-block .eq-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    font-family: 'Source Serif 4', serif;
+  }
+
+  .info-box {
+    background: linear-gradient(135deg, rgba(79,195,247,0.06), rgba(79,195,247,0.02));
+    border: 1px solid rgba(79,195,247,0.2);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+
+  .info-box .box-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .warning-box {
+    background: linear-gradient(135deg, rgba(245,124,0,0.06), rgba(245,124,0,0.02));
+    border: 1px solid rgba(245,124,0,0.25);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+
+  .warning-box .box-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .example-block {
+    background: var(--bg3);
+    border: 1px solid rgba(102,187,106,0.25);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 28px 0;
+  }
+
+  .example-block .ex-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(102,187,106,0.15);
+  }
+
+  .example-block .ex-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    background: rgba(102,187,106,0.15);
+    color: var(--accent3);
+    padding: 3px 10px;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .example-block h4 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    color: var(--accent3);
+    text-transform: none;
+    letter-spacing: 0;
+    margin: 0;
+  }
+
+  .solution-step {
+    display: flex;
+    gap: 16px;
+    margin: 12px 0;
+  }
+
+  .step-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    background: rgba(102,187,106,0.1);
+    border: 1px solid rgba(102,187,106,0.2);
+    min-width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .step-content { font-size: 15px; }
+
+  .step-eq {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gold);
+    background: rgba(255,213,79,0.05);
+    padding: 8px 14px;
+    border-radius: 4px;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+
+  .data-table thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .data-table tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text2);
+    vertical-align: top;
+  }
+
+  .data-table tbody tr:hover td { background: rgba(79,195,247,0.04); }
+
+  .data-table .mono { font-family: 'IBM Plex Mono', monospace; color: var(--gold); }
+
+  /* CHART CONTAINER */
+  .chart-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 28px 0;
+  }
+
+  .chart-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  canvas { max-width: 100%; }
+
+  /* INTERACTIVE */
+  .interactive-panel {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 28px 0;
+  }
+
+  .interactive-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 14px 0;
+  }
+
+  .slider-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text2);
+    min-width: 160px;
+  }
+
+  input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg2);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .slider-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .result-display {
+    background: var(--bg2);
+    border: 1px solid rgba(79,195,247,0.15);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-top: 18px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+  }
+
+  /* DIAGRAM SVG */
+  .diagram-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 28px 0;
+    text-align: center;
+  }
+
+  /* QUIZ */
+  .quiz-block {
+    background: var(--bg3);
+    border: 1px solid rgba(206,147,216,0.2);
+    border-radius: 10px;
+    padding: 28px;
+    margin: 36px 0;
+  }
+
+  .quiz-header {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--purple);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .quiz-question {
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .quiz-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .quiz-option:hover { border-color: rgba(206,147,216,0.3); background: rgba(206,147,216,0.04); color: var(--text); }
+  .quiz-option.correct { border-color: var(--accent3); background: rgba(102,187,106,0.08); color: var(--accent3); }
+  .quiz-option.wrong { border-color: var(--accent4); background: rgba(239,83,80,0.08); color: var(--accent4); }
+
+  .quiz-opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: var(--bg2);
+    padding: 2px 7px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .quiz-feedback {
+    display: none;
+    padding: 14px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-top: 14px;
+  }
+
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(102,187,106,0.1); border: 1px solid rgba(102,187,106,0.3); color: var(--accent3); }
+  .quiz-feedback.no { background: rgba(239,83,80,0.1); border: 1px solid rgba(239,83,80,0.3); color: var(--accent4); }
+
+  /* NAV BUTTONS */
+  .nav-buttons {
+    display: flex;
+    gap: 14px;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 24px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,195,247,0.06); }
+
+  .btn-primary {
+    background: rgba(79,195,247,0.1);
+    border-color: rgba(79,195,247,0.4);
+    color: var(--accent);
+  }
+
+  .btn-primary:hover { background: rgba(79,195,247,0.2); }
+
+  /* COLUMNS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+  }
+
+  .col-box {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+
+  .col-box h5 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .col-box ul { list-style: none; padding: 0; }
+  .col-box ul li { font-size: 14px; color: var(--text2); padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .col-box ul li:before { content: '→ '; color: var(--accent); }
+
+  /* FORMULA GRID */
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .formula-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+  }
+
+  .formula-card .fname {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .formula-card .fval {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    color: var(--gold);
+  }
+
+  /* PHASE DIAGRAM */
+  .phase-container { position: relative; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .sidebar { width: 220px; }
+    .main { margin-left: 220px; }
+    .section { padding: 40px 28px 60px; }
+    .hero h1 { font-size: 36px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .two-col, .formula-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="label">Sau Đại Học · KTHH</div>
+    <h2>Nhiệt Động Học Pha Khí Nâng Cao</h2>
+    <div class="subtitle">Advanced Gas-Phase Thermodynamics</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Mô-đun học tập</div>
+    <div class="nav-item active" onclick="showSection(0)"><span class="num">00</span>Giới thiệu</div>
+    <div class="nav-item" onclick="showSection(1)"><span class="num">01</span>Phương trình trạng thái</div>
+    <div class="nav-item" onclick="showSection(2)"><span class="num">02</span>Hàm nhiệt động thặng dư</div>
+    <div class="nav-item" onclick="showSection(3)"><span class="num">03</span>Hệ số bay hơi φ</div>
+    <div class="nav-item" onclick="showSection(4)"><span class="num">04</span>Hỗn hợp khí thực</div>
+    <div class="nav-item" onclick="showSection(5)"><span class="num">05</span>Cân bằng pha khí–lỏng</div>
+    <div class="nav-item" onclick="showSection(6)"><span class="num">06</span>Ứng dụng công nghiệp</div>
+    <div class="nav-item" onclick="showSection(7)"><span class="num">07</span>Kiểm tra kiến thức</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="chapter-indicator" id="chapTitle">Giới thiệu</div>
+    <div class="progress-container">
+      <span id="progText">0 / 7</span>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 0: INTRO -->
+  <div class="section active" id="s0">
+    <div class="hero">
+      <div class="tag">Chương trình sau đại học · Kỹ thuật Hóa học</div>
+      <h1>Nhiệt Động Học Pha Khí Nâng Cao</h1>
+      <p class="desc">Module tự học chuyên sâu về hành vi nhiệt động của pha khí thực, phương trình trạng thái, hàm thặng dư và cân bằng pha — nền tảng thiết yếu cho mô phỏng và thiết kế quá trình.</p>
+      <div class="hero-grid">
+        <div class="hero-card">
+          <div class="icon">📐</div>
+          <h4>Lý thuyết nền</h4>
+          <p>Phương trình trạng thái van der Waals, Peng–Robinson, Soave–Redlich–Kwong và ứng dụng.</p>
+        </div>
+        <div class="hero-card">
+          <div class="icon">⚗️</div>
+          <h4>Hàm nhiệt động</h4>
+          <p>Năng lượng Gibbs thặng dư, hệ số fugacity, hàm departure — cốt lõi của mô hình pha khí thực.</p>
+        </div>
+        <div class="hero-card">
+          <div class="icon">🔬</div>
+          <h4>Ứng dụng</h4>
+          <p>Cân bằng pha VLE/VLLE, tách khí thiên nhiên, nén khí công nghiệp và thiết kế cột chưng cất.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-primary" onclick="showSection(1)">Bắt đầu học →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 1: EOS -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="chapter-num">Chương 01</div>
+      <h2>Phương Trình Trạng Thái Khí Thực</h2>
+      <p>Các phương trình trạng thái (Equation of State — EOS) mô tả quan hệ P–V–T của chất lưu thực, là công cụ không thể thiếu trong thiết kế thiết bị hóa học.</p>
+    </div>
+
+    <h3>1.1 Từ khí lý tưởng đến khí thực</h3>
+    <p>Khí lý tưởng tuân theo PV = nRT, bỏ qua tương tác phân tử và thể tích riêng. Với áp suất cao hoặc nhiệt độ thấp, hai giả thuyết này sai lệch đáng kể.</p>
+
+    <div class="info-box">
+      <div class="box-title">📌 Nhân tố nén Z (Compressibility Factor)</div>
+      <p>Hệ số nén Z được định nghĩa để đo sai lệch so với khí lý tưởng:</p>
+    </div>
+
+    <div class="equation-block">
+      <div class="eq-label">Định nghĩa hệ số nén</div>
+      <div class="eq-main">Z = PV / (nRT) = PV̂ / (RT)</div>
+      <div class="eq-desc">Z = 1: khí lý tưởng | Z &lt; 1: lực hút trội | Z &gt; 1: lực đẩy trội | V̂ = thể tích mol</div>
+    </div>
+
+    <h3>1.2 Phương trình van der Waals (vdW)</h3>
+    <p>Phương trình vdW (1873) là EOS đầu tiên tính đến tương tác phân tử, có ý nghĩa lịch sử và lý thuyết quan trọng:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Van der Waals EOS</div>
+      <div class="eq-main">(P + a/V̂²)(V̂ − b) = RT</div>
+      <div class="eq-desc">
+        a: hằng số lực hút phân tử [Pa·m⁶/mol²]<br>
+        b: thể tích loại trừ (excluded volume) [m³/mol]<br>
+        Tại điểm tới hạn: a = 27R²Tc²/(64Pc), b = RTc/(8Pc)
+      </div>
+    </div>
+
+    <h3>1.3 Phương trình Peng–Robinson (PR EOS)</h3>
+    <p>PR EOS (1976) được sử dụng rộng rãi nhất trong công nghiệp dầu khí và thiết kế cột chưng cất do độ chính xác cao cho cả pha lỏng và pha hơi:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Peng–Robinson EOS</div>
+      <div class="eq-main">P = RT/(V̂ − b) − a(T) / [V̂(V̂+b) + b(V̂−b)]</div>
+      <div class="eq-desc">
+        a(T) = 0.45724 R²Tc²/Pc · α(T)<br>
+        b = 0.07780 RTc/Pc<br>
+        α(T) = [1 + κ(1 − √(T/Tc))]²<br>
+        κ = 0.37464 + 1.54226ω − 0.26992ω²
+      </div>
+    </div>
+
+    <div class="diagram-box">
+      <div class="chart-title">Đồ thị Z vs P — So sánh các EOS (Methane, T = 300 K)</div>
+      <canvas id="zChart" height="300"></canvas>
+    </div>
+
+    <h3>1.4 Phương trình Soave–Redlich–Kwong (SRK)</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">SRK EOS</div>
+      <div class="eq-main">P = RT/(V̂ − b) − a(T) / [V̂(V̂ + b)]</div>
+      <div class="eq-desc">
+        a(T) = 0.42748 R²Tc²/Pc · α(T)<br>
+        b = 0.08664 RTc/Pc<br>
+        α(T) = [1 + m(1 − √Tr)]²,  m = 0.480 + 1.574ω − 0.176ω²
+      </div>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th>EOS</th><th>Ưu điểm</th><th>Nhược điểm</th><th>Ứng dụng chính</th></tr></thead>
+      <tbody>
+        <tr><td>Van der Waals</td><td>Đơn giản, nền tảng lý thuyết</td><td>Kém chính xác</td><td>Giáo học, định tính</td></tr>
+        <tr><td>SRK</td><td>Tốt cho pha hơi, áp suất hơi</td><td>V̂_lỏng kém</td><td>Khí thiên nhiên, refinery</td></tr>
+        <tr><td class="mono">PR</td><td>Cân bằng pha tốt nhất, V̂_lỏng khá</td><td>Phức tạp hơn</td><td>Dầu khí, LNG, chưng cất</td></tr>
+        <tr><td>BWR/Lee-Kesler</td><td>Rất chính xác</td><td>Nhiều tham số</td><td>Thiết kế chính xác cao</td></tr>
+      </tbody>
+    </table>
+
+    <div class="example-block">
+      <div class="ex-header">
+        <span class="ex-badge">Ví dụ 1.1</span>
+        <h4>Tính Z và V̂ của CH₄ bằng PR EOS tại T = 300 K, P = 5 MPa</h4>
+      </div>
+      <p><strong>Dữ liệu:</strong> Tc = 190.6 K, Pc = 4.60 MPa, ω = 0.011, R = 8.314 J/(mol·K)</p>
+      <div class="solution-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          Tính κ: κ = 0.37464 + 1.54226(0.011) − 0.26992(0.011)² = <strong>0.3916</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          Tr = T/Tc = 300/190.6 = 1.574<br>
+          α = [1 + 0.3916(1 − √1.574)]² = [1 + 0.3916(−0.254)]² = <strong>0.7958</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          a(T) = 0.45724 × (8.314)² × (190.6)² / (4.60×10⁶) × 0.7958 = <strong>0.2280 Pa·m⁶/mol²</strong><br>
+          b = 0.07780 × 8.314 × 190.6 / (4.60×10⁶) = <strong>2.664×10⁻⁵ m³/mol</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          Đặt A = aP/(RT)² và B = bP/(RT), viết phương trình bậc ba của Z:<br>
+          <div class="step-eq">Z³ − (1−B)Z² + (A−3B²−2B)Z − (AB−B²−B³) = 0</div>
+          A = 0.2280 × 5×10⁶ / (8.314 × 300)² = 0.1841<br>
+          B = 2.664×10⁻⁵ × 5×10⁶ / (8.314 × 300) = 0.05335<br>
+          Giải phương trình bậc 3 → <strong>Z = 0.868</strong> (pha hơi)<br>
+          V̂ = ZRT/P = 0.868 × 8.314 × 300 / (5×10⁶) = <strong>4.33×10⁻⁴ m³/mol</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive: Z calculator -->
+    <div class="interactive-panel">
+      <div class="interactive-title">🎛️ Máy tính hệ số nén Z (PR EOS)</div>
+      <div class="slider-row">
+        <span class="slider-label">Nhiệt độ T (K):</span>
+        <input type="range" id="tempSlider" min="200" max="600" value="300" oninput="calcZ()">
+        <span class="slider-val" id="tempVal">300 K</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Áp suất P (MPa):</span>
+        <input type="range" id="presSlider" min="1" max="20" value="5" step="0.5" oninput="calcZ()">
+        <span class="slider-val" id="presVal">5.0 MPa</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Acentric factor ω:</span>
+        <input type="range" id="omegaSlider" min="0" max="0.9" value="0.011" step="0.01" oninput="calcZ()">
+        <span class="slider-val" id="omegaVal">0.011</span>
+      </div>
+      <p style="font-size:13px; color:var(--text3); margin: 10px 0 0;">Tc = 190.6 K, Pc = 4.60 MPa (Methane CH₄)</p>
+      <div class="result-display" id="zResult">Z = … đang tính…</div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(0)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(2)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 2: RESIDUAL/DEPARTURE FUNCTIONS -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="chapter-num">Chương 02</div>
+      <h2>Hàm Nhiệt Động Thặng Dư & Departure</h2>
+      <p>Hàm thặng dư (residual functions) là nền tảng để tính toán các tính chất nhiệt động của khí thực từ EOS, so sánh với trạng thái tham chiếu khí lý tưởng.</p>
+    </div>
+
+    <h3>2.1 Định nghĩa hàm thặng dư</h3>
+    <p>Với bất kỳ tính chất nhiệt động M (G, H, S, U, A…), hàm thặng dư (hay departure) được định nghĩa là:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Hàm thặng dư tổng quát</div>
+      <div class="eq-main">Mᴿ ≡ M − Mᶦᵍ = M(T,P) − Mᶦᵍ(T,P)</div>
+      <div class="eq-desc">
+        M: tính chất thực tại (T, P)<br>
+        Mᶦᵍ: tính chất của khí lý tưởng tại cùng (T, P)<br>
+        Sự khác biệt phản ánh tương tác phân tử và thể tích hữu hạn
+      </div>
+    </div>
+
+    <h3>2.2 Hàm thặng dư Gibbs — GR</h3>
+    <p>Năng lượng Gibbs thặng dư G<sup>R</sup> là đại lượng trung tâm, liên kết trực tiếp với hệ số fugacity φ:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">GR từ EOS (tích phân đẳng nhiệt)</div>
+      <div class="eq-main">Gᴿ/RT = Z − 1 − ln(Z−B) − A/(2√2 B) · ln[(Z+(1+√2)B)/(Z+(1−√2)B)]</div>
+      <div class="eq-desc">
+        Dạng trên áp dụng cho PR EOS<br>
+        A = aP/(RT)², B = bP/(RT)<br>
+        ln φ̂ = Gᴿ/RT (cho cấu tử thuần)
+      </div>
+    </div>
+
+    <h3>2.3 Enthalpy và Entropy thặng dư</h3>
+
+    <div class="formula-grid">
+      <div class="formula-card">
+        <div class="fname">Enthalpy thặng dư HR</div>
+        <div class="fval">Hᴿ/RT = Z − 1 + (da/dT)/[2√2 Rb] · ln[(Z+(1+√2)B)/(Z+(1−√2)B)]</div>
+      </div>
+      <div class="formula-card">
+        <div class="fname">Entropy thặng dư SR</div>
+        <div class="fval">Sᴿ/R = ln(Z−B) + (T·da/dT−a)/[2√2 Rb] · ln[(Z+(1+√2)B)/(Z+(1−√2)B)] − ln(Z)</div>
+      </div>
+      <div class="formula-card">
+        <div class="fname">da/dT cho PR EOS</div>
+        <div class="fval">da/dT = −aκ / [√(α·T·Tc)]</div>
+      </div>
+      <div class="formula-card">
+        <div class="fname">Kiểm tra: Gᴿ = Hᴿ − TSᴿ</div>
+        <div class="fval">Sử dụng để kiểm tra tính tự hợp của phép tính</div>
+      </div>
+    </div>
+
+    <h3>2.4 Tính chất nhiệt động thực từ hàm departure</h3>
+    <p>Để tính tính chất thực của chất lưu ở trạng thái (T₂, P₂), ta sử dụng con đường tính toán sau:</p>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 700 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#4fc3f7"/>
+          </marker>
+        </defs>
+        <!-- Boxes -->
+        <rect x="20" y="80" width="160" height="60" rx="6" fill="#141b35" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="100" y="105" text-anchor="middle" fill="#4fc3f7" font-size="12" font-family="IBM Plex Mono">Trạng thái thực</text>
+        <text x="100" y="122" text-anchor="middle" fill="#90a4ae" font-size="11" font-family="IBM Plex Mono">(T₁, P₁)</text>
+
+        <rect x="270" y="80" width="160" height="60" rx="6" fill="#141b35" stroke="#66bb6a" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="350" y="105" text-anchor="middle" fill="#66bb6a" font-size="12" font-family="IBM Plex Mono">Trạng thái ig</text>
+        <text x="350" y="122" text-anchor="middle" fill="#90a4ae" font-size="11" font-family="IBM Plex Mono">(T₁,P→0)</text>
+
+        <rect x="520" y="80" width="160" height="60" rx="6" fill="#141b35" stroke="#f57c00" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="600" y="105" text-anchor="middle" fill="#f57c00" font-size="12" font-family="IBM Plex Mono">Trạng thái ig</text>
+        <text x="600" y="122" text-anchor="middle" fill="#90a4ae" font-size="11" font-family="IBM Plex Mono">(T₂,P→0)</text>
+
+        <rect x="270" y="160" width="160" height="50" rx="6" fill="#141b35" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="350" y="184" text-anchor="middle" fill="#4fc3f7" font-size="12" font-family="IBM Plex Mono">Trạng thái thực</text>
+        <text x="350" y="200" text-anchor="middle" fill="#90a4ae" font-size="11" font-family="IBM Plex Mono">(T₂, P₂)</text>
+
+        <!-- Arrows -->
+        <line x1="180" y1="110" x2="265" y2="110" stroke="#4fc3f7" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="222" y="103" text-anchor="middle" fill="#4fc3f7" font-size="10" font-family="IBM Plex Mono">−Mᴿ(T₁,P₁)</text>
+
+        <line x1="430" y1="110" x2="515" y2="110" stroke="#66bb6a" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="472" y="103" text-anchor="middle" fill="#66bb6a" font-size="10" font-family="IBM Plex Mono">ΔMᶦᵍ(T₁→T₂)</text>
+
+        <line x1="600" y1="140" x2="600" y2="185" stroke="#f57c00" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="630" y="168" fill="#f57c00" font-size="10" font-family="IBM Plex Mono">+Mᴿ(T₂,P₂)</text>
+
+        <line x1="430" y1="185" x2="515" y2="185" stroke="#f57c00" stroke-width="1.5" marker-end="url(#arr)"/>
+        <text x="350" y="155" text-anchor="middle" fill="#ce93d8" font-size="10" font-family="IBM Plex Mono">(tương đương)</text>
+
+        <!-- Direct arrow -->
+        <path d="M 180 120 Q 350 30 520 120" fill="none" stroke="#546e7a" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+        <text x="350" y="42" text-anchor="middle" fill="#546e7a" font-size="10" font-family="IBM Plex Mono">ΔM = ΔMᶦᵍ + Mᴿ(T₂,P₂) − Mᴿ(T₁,P₁)</text>
+      </svg>
+      <p style="font-size:13px; color:var(--text3); margin-top:12px;">Con đường tính toán: Trạng thái thực → khí lý tưởng → biến đổi → trở lại thực</p>
+    </div>
+
+    <div class="example-block">
+      <div class="ex-header">
+        <span class="ex-badge">Ví dụ 2.1</span>
+        <h4>Tính ΔH khi nén Propane từ (400 K, 0.1 MPa) đến (400 K, 4 MPa) bằng PR EOS</h4>
+      </div>
+      <p><strong>Dữ liệu Propane (C₃H₈):</strong> Tc = 369.8 K, Pc = 4.25 MPa, ω = 0.152</p>
+      <div class="solution-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          Trạng thái 1: P₁ = 0.1 MPa (gần lý tưởng), Z₁ ≈ 1.0, Hᴿ₁/RT ≈ 0 (bỏ qua)
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          Trạng thái 2: T = 400 K, P = 4 MPa → Tr = 400/369.8 = 1.082 (siêu tới hạn)<br>
+          κ = 0.37464 + 1.54226(0.152) − 0.26992(0.152)² = <strong>0.6086</strong><br>
+          α = [1 + 0.6086(1 − √1.082)]² = <strong>0.9624</strong><br>
+          a(T) = 0.45724 × (8.314)² × (369.8)² / (4.25×10⁶) × 0.9624 = <strong>0.9131 Pa·m⁶/mol²</strong><br>
+          b = 0.07780 × 8.314 × 369.8 / (4.25×10⁶) = <strong>5.630×10⁻⁵ m³/mol</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          A = 0.9131 × 4×10⁶ / (8.314 × 400)² = <strong>0.4143</strong><br>
+          B = 5.630×10⁻⁵ × 4×10⁶ / (8.314 × 400) = <strong>0.06772</strong><br>
+          Giải phương trình bậc 3 PR → <strong>Z₂ = 0.841</strong> (pha hơi siêu tới hạn)
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          Tính Hᴿ₂/RT tại trạng thái 2:<br>
+          <div class="step-eq">Hᴿ₂ = RT[Z₂ − 1 + (T·da/dT − a)/(2√2·Rb) · ln(…)] = −3248 J/mol</div>
+          Vì T₁ = T₂ = 400 K (đẳng nhiệt): ΔHᶦᵍ = 0
+          <div class="step-eq">ΔH = Hᴿ₂ − Hᴿ₁ ≈ −3248 − 0 = −3248 J/mol ≈ −3.25 kJ/mol</div>
+          Enthalpy giảm do tương tác phân tử khi tăng áp suất.
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(1)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(3)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: FUGACITY -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="chapter-num">Chương 03</div>
+      <h2>Fugacity và Hệ Số Fugacity φ</h2>
+      <p>Fugacity là "áp suất hiệu chỉnh" phản ánh khuynh hướng bay hơi thực của chất lưu, là đại lượng cốt lõi trong điều kiện cân bằng pha và hóa học.</p>
+    </div>
+
+    <h3>3.1 Định nghĩa Fugacity</h3>
+    <p>G. N. Lewis (1901) đề xuất khái niệm fugacity f để mở rộng điều kiện cân bằng hóa học sang chất thực:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Định nghĩa fugacity</div>
+      <div class="eq-main">dG = RT·d(ln f)    tại T = const</div>
+      <div class="eq-desc">
+        Cho khí lý tưởng: f = P (fugacity bằng áp suất)<br>
+        Hệ số fugacity: φ = f/P → φ → 1 khi P → 0<br>
+        ln φ = Gᴿ/(RT) = ∫₀ᴾ (Z−1)/P · dP   (đẳng nhiệt)
+      </div>
+    </div>
+
+    <h3>3.2 Tính hệ số fugacity φ từ PR EOS</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">ln φ từ PR EOS (cấu tử thuần)</div>
+      <div class="eq-main">ln φ = Z − 1 − ln(Z−B) − A/(2√2 B) · ln[(Z+(1+√2)B) / (Z+(1−√2)B)]</div>
+      <div class="eq-desc">
+        A = aP/(RT)²,  B = bP/(RT)<br>
+        φ &lt; 1 thường gặp ở áp suất trung bình (lực hút trội)<br>
+        φ &gt; 1 ở áp suất rất cao (lực đẩy trội)
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Đồ thị hệ số fugacity φ vs áp suất — Methane T = 250, 300, 350 K</div>
+      <canvas id="phiChart" height="280"></canvas>
+    </div>
+
+    <h3>3.3 Fugacity riêng phần trong hỗn hợp — f̂ᵢ</h3>
+    <p>Trong hỗn hợp, fugacity riêng phần f̂ᵢ của cấu tử i là đại lượng quan trọng nhất cho cân bằng pha:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Fugacity riêng phần và điều kiện cân bằng pha</div>
+      <div class="eq-main">f̂ᵢᵛ = f̂ᵢˡ    (cho mọi cấu tử i)</div>
+      <div class="eq-desc">
+        f̂ᵢ = yᵢ φ̂ᵢ P (pha hơi) = xᵢ φ̂ᵢˡ P (pha lỏng)<br>
+        Hệ số fugacity riêng phần: ln φ̂ᵢ = (∂n·ln φ/∂nᵢ)_{T,P,nⱼ≠ᵢ}<br>
+        Qui tắc trộn (mixing rule) xác định a và b của hỗn hợp
+      </div>
+    </div>
+
+    <h3>3.4 Qui tắc trộn Van der Waals</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Mixing Rules — hỗn hợp</div>
+      <div class="eq-main">a_mix = ΣᵢΣⱼ yᵢyⱼaᵢⱼ,   aᵢⱼ = (1−kᵢⱼ)√(aᵢaⱼ)</div>
+      <div class="eq-desc">
+        b_mix = Σᵢ yᵢbᵢ<br>
+        kᵢⱼ: hệ số tương tác nhị phân (binary interaction parameter, BIP)<br>
+        kᵢⱼ = 0: hỗn hợp gần lý tưởng | kᵢⱼ ≠ 0: tương tác đặc biệt
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-box">
+        <h5>Ứng dụng φ trong thiết kế</h5>
+        <ul>
+          <li>Tính áp suất hơi bão hòa (VLE)</li>
+          <li>Hệ số phân phối Kᵢ = yᵢ/xᵢ</li>
+          <li>Điểm sương, điểm bong bóng</li>
+          <li>Thiết kế cột chưng cất</li>
+          <li>Tính nhiệt phản ứng thực</li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h5>Giá trị BIP kᵢⱼ thường dùng</h5>
+        <ul>
+          <li>CH₄–C₂H₆: 0.0026</li>
+          <li>CH₄–CO₂: 0.0919</li>
+          <li>N₂–CH₄: 0.0278</li>
+          <li>H₂–N₂: 0.103</li>
+          <li>CO₂–H₂S: 0.0974</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="example-block">
+      <div class="ex-header">
+        <span class="ex-badge">Ví dụ 3.1</span>
+        <h4>Tính φ và f của CO₂ tại 350 K và 10 MPa bằng PR EOS</h4>
+      </div>
+      <p><strong>Dữ liệu CO₂:</strong> Tc = 304.2 K, Pc = 7.38 MPa, ω = 0.225</p>
+      <div class="solution-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          Tr = 350/304.2 = 1.151, κ = 0.37464 + 1.54226(0.225) − 0.26992(0.225)² = <strong>0.7186</strong><br>
+          α = [1 + 0.7186(1 − √1.151)]² = <strong>0.9299</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          a(T) = 0.45724 × (8.314)² × (304.2)² / (7.38×10⁶) × 0.9299 = <strong>0.3548 Pa·m⁶/mol²</strong><br>
+          b = 0.07780 × 8.314 × 304.2 / (7.38×10⁶) = <strong>2.666×10⁻⁵ m³/mol</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          A = 0.3548 × 10⁷ / (8.314 × 350)² = <strong>0.4182</strong><br>
+          B = 2.666×10⁻⁵ × 10⁷ / (8.314 × 350) = <strong>0.09167</strong><br>
+          Phương trình bậc 3 → Z = <strong>0.7534</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-eq">ln φ = 0.7534 − 1 − ln(0.7534 − 0.09167) − 0.4182/(2√2·0.09167) × ln[(0.7534 + 0.2630)/(0.7534 − 0.1304)]</div>
+          ln φ = −0.2466 − ln(0.6617) − 1.609 × ln(1.397) = −0.2466 + 0.4132 − 0.5374 = <strong>−0.3708</strong><br>
+          φ = e^(−0.3708) = <strong>0.690</strong><br>
+          f = φP = 0.690 × 10 = <strong>6.90 MPa</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(2)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(4)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 4: MIXTURES -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="chapter-num">Chương 04</div>
+      <h2>Nhiệt Động Học Hỗn Hợp Khí Thực</h2>
+      <p>Hành vi của hỗn hợp khí thực phức tạp hơn cấu tử thuần do sự xuất hiện các tương tác phân tử chéo (cross-interactions), đòi hỏi các qui tắc trộn phù hợp.</p>
+    </div>
+
+    <h3>4.1 Tính chất riêng phần (Partial Molar Properties)</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Tính chất riêng phần — định nghĩa tổng quát</div>
+      <div class="eq-main">M̄ᵢ = (∂nM/∂nᵢ)_{T,P,nⱼ≠ᵢ}</div>
+      <div class="eq-desc">
+        Ḡᵢ = μᵢ: thế hóa học của cấu tử i — quan trọng nhất<br>
+        Tính chất hỗn hợp: M = Σᵢ yᵢ M̄ᵢ (phương trình tổng hợp)<br>
+        Gibbs–Duhem: ΣᵢNᵢdM̄ᵢ = 0  (tại T, P const)
+      </div>
+    </div>
+
+    <h3>4.2 Biến thiên tính chất khi trộn</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Nhiệt trộn và entropy trộn</div>
+      <div class="eq-main">ΔGᵐⁱˣ = RT Σᵢ yᵢ ln(yᵢφ̂ᵢ/φᵢ)</div>
+      <div class="eq-desc">
+        Cho khí lý tưởng: ΔGᵐⁱˣ = RT Σᵢ yᵢ ln yᵢ ≤ 0 (quá trình tự phát)<br>
+        ΔHᵐⁱˣ = 0 cho khí lý tưởng; ΔHᵐⁱˣ ≠ 0 cho khí thực<br>
+        ΔSᵐⁱˣ = −R Σᵢ yᵢ ln yᵢ > 0 (entropi tăng)
+      </div>
+    </div>
+
+    <h3>4.3 Phương trình Virial — Khai triển theo mật độ</h3>
+    <p>Phương trình Virial là nền tảng lý thuyết chặt chẽ nhất, được rút ra từ cơ học thống kê:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Phương trình Virial theo áp suất</div>
+      <div class="eq-main">Z = PV̂/RT = 1 + B'P + C'P² + D'P³ + …</div>
+      <div class="eq-desc">
+        B': hệ số Virial bậc 2 theo P (tương tác cặp đôi phân tử)<br>
+        C': hệ số Virial bậc 3 (tương tác ba phân tử)<br>
+        Cho hỗn hợp: B_mix = ΣᵢΣⱼ yᵢyⱼBᵢⱼ
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Ảnh hưởng thành phần đến Z — Hỗn hợp CH₄/C₃H₈ (T=300K, P=5MPa)</div>
+      <canvas id="mixChart" height="260"></canvas>
+    </div>
+
+    <h3>4.4 Tương quan tham số tới hạn hỗn hợp (Kay's Rule)</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Qui tắc Kay (Pseudo-critical properties)</div>
+      <div class="eq-main">T'c = Σᵢ yᵢTcᵢ,    P'c = Σᵢ yᵢPcᵢ</div>
+      <div class="eq-desc">
+        T'c, P'c: nhiệt độ và áp suất tới hạn giả (pseudo-critical)<br>
+        Dùng để ước tính nhanh Z từ giản đồ tổng quát (generalized chart)<br>
+        Sai số: ±3% cho hỗn hợp hydrocarbon tương tự nhau
+      </div>
+    </div>
+
+    <div class="example-block">
+      <div class="ex-header">
+        <span class="ex-badge">Ví dụ 4.1</span>
+        <h4>Tính Z của hỗn hợp khí thiên nhiên tại 350 K, 7 MPa bằng Kay's Rule</h4>
+      </div>
+      <p><strong>Thành phần:</strong> CH₄ (80%), C₂H₆ (15%), C₃H₈ (5%)</p>
+      <table class="data-table">
+        <thead><tr><th>Cấu tử</th><th>yᵢ</th><th>Tc (K)</th><th>Pc (MPa)</th><th>yᵢTc</th><th>yᵢPc</th></tr></thead>
+        <tbody>
+          <tr><td>CH₄</td><td>0.80</td><td>190.6</td><td>4.60</td><td class="mono">152.5</td><td class="mono">3.68</td></tr>
+          <tr><td>C₂H₆</td><td>0.15</td><td>305.3</td><td>4.87</td><td class="mono">45.8</td><td class="mono">0.731</td></tr>
+          <tr><td>C₃H₈</td><td>0.05</td><td>369.8</td><td>4.25</td><td class="mono">18.5</td><td class="mono">0.213</td></tr>
+          <tr><td><strong>Tổng</strong></td><td>1.00</td><td>—</td><td>—</td><td class="mono"><strong>216.8 K</strong></td><td class="mono"><strong>4.62 MPa</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="solution-step">
+        <div class="step-num">→</div>
+        <div class="step-content">
+          T'c = 216.8 K, P'c = 4.62 MPa<br>
+          Tr = 350/216.8 = <strong>1.616</strong>,  Pr = 7/4.62 = <strong>1.515</strong><br>
+          Từ giản đồ Nelson–Obert hoặc tính PR EOS: <strong>Z ≈ 0.891</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(3)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(5)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 5: VLE -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="chapter-num">Chương 05</div>
+      <h2>Cân Bằng Pha Khí–Lỏng (VLE)</h2>
+      <p>Cân bằng pha khí–lỏng là nền tảng thiết kế của chưng cất, hấp thụ và tách khí. Phương pháp φ–φ dùng EOS cho cả hai pha là phương pháp hiện đại nhất.</p>
+    </div>
+
+    <h3>5.1 Điều kiện cân bằng pha</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Điều kiện cân bằng nhiệt động</div>
+      <div class="eq-main">T^V = T^L,   P^V = P^L,   f̂ᵢᵛ = f̂ᵢˡ   ∀i</div>
+      <div class="eq-desc">
+        Phương pháp φ–φ: yᵢφ̂ᵢᵛ P = xᵢφ̂ᵢˡ P → yᵢ/xᵢ = Kᵢ = φ̂ᵢˡ/φ̂ᵢᵛ<br>
+        Kᵢ: hệ số phân phối K-value (equilibrium ratio)<br>
+        Cả φ̂ᵢᵛ và φ̂ᵢˡ đều tính từ EOS cùng loại (thường là PR)
+      </div>
+    </div>
+
+    <h3>5.2 Phương trình Rachford–Rice và Flash Calculation</h3>
+    <p>Flash calculation (tính cân bằng pha tại T, P cho trước) là bài toán cốt lõi trong mô phỏng quá trình:</p>
+
+    <div class="equation-block">
+      <div class="eq-label">Phương trình Rachford–Rice</div>
+      <div class="eq-main">Σᵢ zᵢ(Kᵢ − 1) / [1 + ψ(Kᵢ − 1)] = 0</div>
+      <div class="eq-desc">
+        zᵢ: thành phần tổng cấu tử i (feed composition)<br>
+        ψ = V/F: tỷ phần hơi (vapor fraction), giải bằng Newton-Raphson<br>
+        yᵢ = zᵢKᵢ / [1 + ψ(Kᵢ−1)],  xᵢ = zᵢ / [1 + ψ(Kᵢ−1)]
+      </div>
+    </div>
+
+    <div class="diagram-box">
+      <svg viewBox="0 0 720 380" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Phase diagram P-T -->
+        <text x="360" y="24" text-anchor="middle" fill="#4fc3f7" font-size="13" font-family="IBM Plex Mono" letter-spacing="2">GIẢN ĐỒ PHA P–T (pha khí–lỏng)</text>
+        <!-- Axes -->
+        <line x1="80" y1="340" x2="660" y2="340" stroke="#546e7a" stroke-width="1.5"/>
+        <line x1="80" y1="340" x2="80" y2="50" stroke="#546e7a" stroke-width="1.5"/>
+        <text x="660" y="358" fill="#546e7a" font-size="12" font-family="IBM Plex Mono">T (K)</text>
+        <text x="40" y="52" fill="#546e7a" font-size="12" font-family="IBM Plex Mono" writing-mode="tb">P (MPa)</text>
+        <!-- Bubble point curve -->
+        <path d="M 120 300 Q 220 260 300 200 Q 380 150 440 120 Q 490 100 520 90" fill="none" stroke="#4fc3f7" stroke-width="2.5"/>
+        <!-- Dew point curve -->
+        <path d="M 120 300 Q 200 280 260 260 Q 330 240 390 220 Q 440 200 480 180 Q 510 165 520 90" fill="none" stroke="#f57c00" stroke-width="2.5" stroke-dasharray="8,4"/>
+        <!-- Fill region -->
+        <path d="M 120 300 Q 220 260 300 200 Q 380 150 440 120 Q 490 100 520 90 Q 510 165 480 180 Q 440 200 390 220 Q 330 240 260 260 Q 200 280 120 300 Z" fill="rgba(79,195,247,0.06)"/>
+        <!-- Critical point -->
+        <circle cx="520" cy="90" r="7" fill="#ffd54f"/>
+        <text x="530" y="86" fill="#ffd54f" font-size="11" font-family="IBM Plex Mono">Điểm tới hạn</text>
+        <!-- Labels -->
+        <text x="200" y="310" fill="#90a4ae" font-size="12" font-family="Source Serif 4" font-style="italic">Lỏng</text>
+        <text x="580" y="220" fill="#90a4ae" font-size="12" font-family="Source Serif 4" font-style="italic">Hơi</text>
+        <text x="330" y="195" fill="#e8eaf6" font-size="11" font-family="Source Serif 4" font-style="italic">Hai pha</text>
+        <!-- Legend -->
+        <line x1="90" y1="370" x2="130" y2="370" stroke="#4fc3f7" stroke-width="2"/>
+        <text x="135" y="374" fill="#4fc3f7" font-size="11" font-family="IBM Plex Mono">Đường điểm bong bóng (bubble)</text>
+        <line x1="360" y1="370" x2="400" y2="370" stroke="#f57c00" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="405" y="374" fill="#f57c00" font-size="11" font-family="IBM Plex Mono">Đường điểm sương (dew)</text>
+        <!-- Isopleth -->
+        <line x1="200" y1="340" x2="200" y2="50" stroke="#ce93d8" stroke-width="1" stroke-dasharray="4,4"/>
+        <circle cx="200" cy="275" r="5" fill="#ce93d8"/>
+        <text x="205" y="268" fill="#ce93d8" font-size="10" font-family="IBM Plex Mono">Bubble pt</text>
+        <circle cx="200" cy="295" r="5" fill="#f57c00"/>
+        <text x="205" y="306" fill="#f57c00" font-size="10" font-family="IBM Plex Mono">Dew pt</text>
+      </svg>
+    </div>
+
+    <h3>5.3 Thuật toán tính Flash (φ–φ method)</h3>
+
+    <div class="info-box">
+      <div class="box-title">🔄 Vòng lặp Flash iterative</div>
+      <ol style="list-style:decimal; padding-left:24px; font-size:14px; color:var(--text2); line-height:2;">
+        <li>Khởi tạo Kᵢ⁰ bằng tương quan Wilson: Kᵢ = (Pcᵢ/P)·exp[5.373(1+ωᵢ)(1−Tcᵢ/T)]</li>
+        <li>Giải phương trình Rachford–Rice → ψ, xᵢ, yᵢ</li>
+        <li>Tính φ̂ᵢᵛ(T,P,y) và φ̂ᵢˡ(T,P,x) từ PR EOS</li>
+        <li>Cập nhật Kᵢ = φ̂ᵢˡ/φ̂ᵢᵛ</li>
+        <li>Kiểm tra hội tụ: Σᵢ(Kᵢφ̂ᵢᵛ/φ̂ᵢˡ − 1)² &lt; ε</li>
+        <li>Lặp lại từ bước 2 đến khi hội tụ</li>
+      </ol>
+    </div>
+
+    <div class="example-block">
+      <div class="ex-header">
+        <span class="ex-badge">Ví dụ 5.1</span>
+        <h4>Flash calculation: Hỗn hợp CH₄/C₃H₈ (50/50 mol%) tại 250 K, 2 MPa</h4>
+      </div>
+      <p><strong>Yêu cầu:</strong> Tính tỷ phần hơi ψ và thành phần mỗi pha.</p>
+      <div class="solution-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <strong>Khởi tạo K bằng Wilson:</strong><br>
+          K_CH₄ = (4.60/2)·exp[5.373(1+0.011)(1−190.6/250)] = 2.30 × exp(1.376) = <strong>9.14</strong><br>
+          K_C₃H₈ = (4.25/2)·exp[5.373(1+0.152)(1−369.8/250)] = 2.125 × exp(−2.753) = <strong>0.168</strong>
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <strong>Rachford–Rice:</strong><br>
+          <div class="step-eq">0.5(9.14−1)/[1+ψ(8.14)] + 0.5(0.168−1)/[1+ψ(−0.832)] = 0</div>
+          Giải → ψ = <strong>0.456</strong> (45.6% hơi)
+        </div>
+      </div>
+      <div class="solution-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          y_CH₄ = 0.5×9.14/[1+0.456×8.14] = <strong>0.891</strong><br>
+          y_C₃H₈ = 0.5×0.168/[1+0.456×(−0.832)] = <strong>0.109</strong><br>
+          x_CH₄ = y_CH₄/K_CH₄ = 0.891/9.14 = <strong>0.0975</strong><br>
+          x_C₃H₈ = y_C₃H₈/K_C₃H₈ = 0.109/0.168 = <strong>0.649</strong> (sau khi chuẩn hóa: <strong>0.870</strong>)<br>
+          → Tiếp tục vòng lặp với φ từ PR EOS đến hội tụ.
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(4)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(6)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 6: APPLICATIONS -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="chapter-num">Chương 06</div>
+      <h2>Ứng Dụng Công Nghiệp</h2>
+      <p>Nhiệt động pha khí thực được áp dụng trực tiếp vào thiết kế và tối ưu hóa các thiết bị và hệ thống trong kỹ thuật hóa học hiện đại.</p>
+    </div>
+
+    <h3>6.1 Thiết bị nén khí — Công nén đa giai đoạn</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Công nén đẳng entropy (isentropic work)</div>
+      <div class="eq-main">Wₛ = ṁ·(H₂ − H₁)ₛ = ṁ·Hᴿ + ṁ·ΔHᶦᵍ</div>
+      <div class="eq-desc">
+        Tính H₁, H₂ từ hàm departure: H = Hᶦᵍ(T_ref) + ΔHᶦᵍ(T_ref→T) + Hᴿ(T,P)<br>
+        Hiệu suất đẳng entropy: ηₛ = Wₛ,lý_tưởng / Wₛ,thực (thường 0.75–0.90)<br>
+        Nén tối ưu đa giai đoạn: tỷ số nén mỗi giai đoạn = (P_out/P_in)^(1/N)
+      </div>
+    </div>
+
+    <h3>6.2 Tách khí thiên nhiên — Cụm xử lý NGL</h3>
+
+    <div class="info-box">
+      <div class="box-title">⚙️ Sơ đồ xử lý khí thiên nhiên điển hình</div>
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:12px; text-align:center;">
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:14px 8px; font-size:12px;">
+          <div style="font-size:20px;margin-bottom:6px;">⛽</div>
+          <div style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:10px;">Khí đầu vào</div>
+          <div style="color:var(--text3); font-size:11px;">High P, T</div>
+        </div>
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:14px 8px; font-size:12px;">
+          <div style="font-size:20px;margin-bottom:6px;">❄️</div>
+          <div style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:10px;">Làm lạnh JT</div>
+          <div style="color:var(--text3); font-size:11px;">Van tiết lưu</div>
+        </div>
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:14px 8px; font-size:12px;">
+          <div style="font-size:20px;margin-bottom:6px;">🫙</div>
+          <div style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:10px;">Flash Drum</div>
+          <div style="color:var(--text3); font-size:11px;">VLE tách pha</div>
+        </div>
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:14px 8px; font-size:12px;">
+          <div style="font-size:20px;margin-bottom:6px;">🏭</div>
+          <div style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:10px;">Chưng cất</div>
+          <div style="color:var(--text3); font-size:11px;">Deethanizer</div>
+        </div>
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:14px 8px; font-size:12px;">
+          <div style="font-size:20px;margin-bottom:6px;">🚀</div>
+          <div style="color:var(--accent); font-family:'IBM Plex Mono',monospace; font-size:10px;">Sản phẩm</div>
+          <div style="color:var(--text3); font-size:11px;">CH₄, NGL, LPG</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>6.3 Joule–Thomson Effect (Hiệu ứng JT)</h3>
+
+    <div class="equation-block">
+      <div class="eq-label">Hệ số Joule–Thomson</div>
+      <div class="eq-main">μ_JT = (∂T/∂P)_H = −(1/Cp)[V̂ − T(∂V̂/∂T)_P]</div>
+      <div class="eq-desc">
+        μ_JT > 0: khí lạnh khi giãn đẳng enthalpy (bên dưới nhiệt độ đảo — T_inv)<br>
+        μ_JT &lt; 0: khí nóng lên khi giãn (H₂, He ở nhiệt độ thường)<br>
+        Ứng dụng: chu trình hóa lỏng khí (Linde cycle), van tiết lưu trong NGL plant
+      </div>
+    </div>
+
+    <h3>6.4 Supercritical Fluid Extraction (SFE)</h3>
+    <p>Dung môi siêu tới hạn (chủ yếu CO₂ ở T > 304 K, P > 7.4 MPa) có khả năng hòa tan và độ chọn lọc điều chỉnh được bằng T, P — ứng dụng rộng trong dược phẩm, thực phẩm và tổng hợp hóa học:</p>
+
+    <div class="two-col">
+      <div class="col-box">
+        <h5>Đặc điểm CO₂ siêu tới hạn</h5>
+        <ul>
+          <li>Mật độ tương tự lỏng (0.4–0.9 g/cm³)</li>
+          <li>Độ nhớt gần khí (khuếch tán tốt)</li>
+          <li>Sức căng bề mặt = 0</li>
+          <li>Thân thiện môi trường</li>
+          <li>Dễ tách khỏi sản phẩm (bay hơi)</li>
+        </ul>
+      </div>
+      <div class="col-box">
+        <h5>Ứng dụng công nghiệp SFE</h5>
+        <ul>
+          <li>Decaf coffee (khử caffeine)</li>
+          <li>Chiết xuất tinh dầu hoa bia</li>
+          <li>Tổng hợp nano-particles</li>
+          <li>Tách lipid từ vi tảo</li>
+          <li>Dược phẩm: micronization</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>6.5 Ứng dụng phần mềm mô phỏng</h3>
+
+    <table class="data-table">
+      <thead><tr><th>Phần mềm</th><th>EOS mặc định</th><th>Flash method</th><th>Ứng dụng chính</th></tr></thead>
+      <tbody>
+        <tr><td>Aspen HYSYS</td><td>PR, SRK, BWRS</td><td>φ–φ iterative</td><td>Dầu khí, NGL, LNG</td></tr>
+        <tr><td>Aspen Plus</td><td>PR, SRK, PC-SAFT</td><td>φ–φ, γ–φ</td><td>Hóa chất, polymer</td></tr>
+        <tr><td>ProMax</td><td>SRK, PR, CPA</td><td>φ–φ</td><td>Xử lý khí axit (H₂S, CO₂)</td></tr>
+        <tr><td>REFPROP (NIST)</td><td>Helmholtz EOS</td><td>φ–φ</td><td>Chất lạnh, tính chất chính xác</td></tr>
+      </tbody>
+    </table>
+
+    <div class="warning-box">
+      <div class="box-title">⚠️ Lưu ý thực tế khi áp dụng EOS</div>
+      <p style="margin:0; font-size:14px; color:var(--text2);">PR và SRK được tối ưu cho hydrocarbon — kém chính xác cho hỗn hợp phân cực (nước, rượu, axit). Với hệ phân cực, cần kết hợp EOS với mô hình hệ số hoạt độ (γ-φ method, NRTL, UNIQUAC) hoặc dùng PC-SAFT EOS hiện đại hơn.</p>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(5)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(7)">Kiểm tra kiến thức →</button>
+    </div>
+  </div>
+
+  <!-- SECTION 7: QUIZ -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="chapter-num">Chương 07</div>
+      <h2>Kiểm Tra Kiến Thức</h2>
+      <p>Kiểm tra mức độ nắm vững các khái niệm nâng cao về nhiệt động học pha khí thực.</p>
+    </div>
+
+    <div class="quiz-block" id="q1block">
+      <div class="quiz-header">📝 Câu hỏi 1 / 5</div>
+      <div class="quiz-question">Trong phương trình PR EOS, tham số α(T) có chức năng gì?</div>
+      <div class="quiz-option" onclick="checkQ1(this,'A')"><span class="quiz-opt-letter">A</span>Điều chỉnh thể tích loại trừ theo nhiệt độ</div>
+      <div class="quiz-option" onclick="checkQ1(this,'B')"><span class="quiz-opt-letter">B</span>Hiệu chỉnh hằng số lực hút a theo nhiệt độ thông qua acentric factor ω</div>
+      <div class="quiz-option" onclick="checkQ1(this,'C')"><span class="quiz-opt-letter">C</span>Tính toán hệ số nén Z trực tiếp</div>
+      <div class="quiz-option" onclick="checkQ1(this,'D')"><span class="quiz-opt-letter">D</span>Xác định nhiệt độ tới hạn của hỗn hợp</div>
+      <div class="quiz-feedback" id="fb1"></div>
+    </div>
+
+    <div class="quiz-block" id="q2block">
+      <div class="quiz-header">📝 Câu hỏi 2 / 5</div>
+      <div class="quiz-question">Điều kiện nào sau đây phải thỏa mãn tại cân bằng pha khí–lỏng cho cấu tử i?</div>
+      <div class="quiz-option" onclick="checkQ2(this,'A')"><span class="quiz-opt-letter">A</span>yᵢ = xᵢ (thành phần mol bằng nhau ở cả hai pha)</div>
+      <div class="quiz-option" onclick="checkQ2(this,'B')"><span class="quiz-opt-letter">B</span>μᵢᵛ = μᵢˡ ↔ f̂ᵢᵛ = f̂ᵢˡ (thế hóa học và fugacity riêng phần bằng nhau)</div>
+      <div class="quiz-option" onclick="checkQ2(this,'C')"><span class="quiz-opt-letter">C</span>φ̂ᵢᵛ = φ̂ᵢˡ (hệ số fugacity bằng nhau)</div>
+      <div class="quiz-option" onclick="checkQ2(this,'D')"><span class="quiz-opt-letter">D</span>Kᵢ = yᵢ/xᵢ = 1 (tất cả cấu tử phân bố đều)</div>
+      <div class="quiz-feedback" id="fb2"></div>
+    </div>
+
+    <div class="quiz-block" id="q3block">
+      <div class="quiz-header">📝 Câu hỏi 3 / 5</div>
+      <div class="quiz-question">Hàm thặng dư G<sup>R</sup> liên quan đến đại lượng nào sau đây?</div>
+      <div class="quiz-option" onclick="checkQ3(this,'A')"><span class="quiz-opt-letter">A</span>Nhiệt dung đẳng áp Cp</div>
+      <div class="quiz-option" onclick="checkQ3(this,'B')"><span class="quiz-opt-letter">B</span>Hệ số fugacity: G<sup>R</sup> = RT·ln φ</div>
+      <div class="quiz-option" onclick="checkQ3(this,'C')"><span class="quiz-opt-letter">C</span>Hệ số hoạt độ γ của pha lỏng</div>
+      <div class="quiz-option" onclick="checkQ3(this,'D')"><span class="quiz-opt-letter">D</span>Nhiệt trộn ΔH_mix của khí lý tưởng</div>
+      <div class="quiz-feedback" id="fb3"></div>
+    </div>
+
+    <div class="quiz-block" id="q4block">
+      <div class="quiz-header">📝 Câu hỏi 4 / 5</div>
+      <div class="quiz-question">Hiệu ứng Joule–Thomson (μ_JT > 0) mô tả hiện tượng gì?</div>
+      <div class="quiz-option" onclick="checkQ4(this,'A')"><span class="quiz-opt-letter">A</span>Khí nóng lên khi nén đẳng nhiệt</div>
+      <div class="quiz-option" onclick="checkQ4(this,'B')"><span class="quiz-opt-letter">B</span>Khí lạnh đi khi giãn đẳng enthalpy qua van tiết lưu</div>
+      <div class="quiz-option" onclick="checkQ4(this,'C')"><span class="quiz-opt-letter">C</span>Khí lạnh đi khi nén đẳng entropy</div>
+      <div class="quiz-option" onclick="checkQ4(this,'D')"><span class="quiz-opt-letter">D</span>Hiện tượng ngưng tụ của khí lý tưởng</div>
+      <div class="quiz-feedback" id="fb4"></div>
+    </div>
+
+    <div class="quiz-block" id="q5block">
+      <div class="quiz-header">📝 Câu hỏi 5 / 5</div>
+      <div class="quiz-question">Trong Flash Calculation theo phương pháp φ–φ với PR EOS, đại lượng K-value được định nghĩa là:</div>
+      <div class="quiz-option" onclick="checkQ5(this,'A')"><span class="quiz-opt-letter">A</span>Kᵢ = Pcᵢ/P · exp[…] (tương quan Wilson — chỉ dùng để khởi tạo)</div>
+      <div class="quiz-option" onclick="checkQ5(this,'B')"><span class="quiz-opt-letter">B</span>Kᵢ = yᵢ/xᵢ = φ̂ᵢˡ(T,P,x) / φ̂ᵢᵛ(T,P,y) (tại hội tụ)</div>
+      <div class="quiz-option" onclick="checkQ5(this,'C')"><span class="quiz-opt-letter">C</span>Kᵢ = γᵢPᵢˢᵃᵗ/P (phương trình Raoult hiệu chỉnh)</div>
+      <div class="quiz-option" onclick="checkQ5(this,'D')"><span class="quiz-opt-letter">D</span>Kᵢ = Hᵢ/P (hằng số Henry)</div>
+      <div class="quiz-feedback" id="fb5"></div>
+    </div>
+
+    <div id="quizResult" style="display:none;" class="info-box">
+      <div class="box-title">🎓 Kết quả</div>
+      <div id="quizScore" style="font-size:18px; color:var(--gold); font-family:'Playfair Display',serif; margin:8px 0;"></div>
+      <p id="quizComment" style="font-size:14px; color:var(--text2); margin:0;"></p>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn" onclick="showSection(6)">← Trước</button>
+      <button class="btn btn-primary" onclick="showSection(0)">↺ Quay lại đầu</button>
+    </div>
+  </div>
+
+</div><!-- end main -->
+
+<script>
+// ===== NAVIGATION =====
+const sections = document.querySelectorAll('.section');
+const navItems = document.querySelectorAll('.nav-item');
+const titles = ['Giới thiệu','Phương trình trạng thái','Hàm thặng dư & Departure','Hệ số fugacity φ','Hỗn hợp khí thực','Cân bằng pha VLE','Ứng dụng công nghiệp','Kiểm tra kiến thức'];
+let visited = new Set([0]);
+
+function showSection(n) {
+  sections.forEach(s => s.classList.remove('active'));
+  navItems.forEach(i => i.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  navItems[n].classList.add('active');
+  document.getElementById('chapTitle').textContent = titles[n];
+  visited.add(n);
+  const pct = Math.round((visited.size/8)*100);
+  document.getElementById('progFill').style.width = pct+'%';
+  document.getElementById('progText').textContent = visited.size + ' / 7';
+  window.scrollTo(0,0);
+  if(n===1) setTimeout(initCharts,200);
+}
+
+// ===== INTERACTIVE Z CALCULATOR =====
+function calcZ() {
+  const T = parseFloat(document.getElementById('tempSlider').value);
+  const P = parseFloat(document.getElementById('presSlider').value)*1e6;
+  const omega = parseFloat(document.getElementById('omegaSlider').value);
+  document.getElementById('tempVal').textContent = T+' K';
+  document.getElementById('presVal').textContent = parseFloat(document.getElementById('presSlider').value).toFixed(1)+' MPa';
+  document.getElementById('omegaVal').textContent = omega.toFixed(3);
+
+  const Tc=190.6, Pc=4.60e6, R=8.314;
+  const kap = 0.37464+1.54226*omega-0.26992*omega*omega;
+  const Tr = T/Tc;
+  const alpha = Math.pow(1+kap*(1-Math.sqrt(Tr)),2);
+  const a = 0.45724*R*R*Tc*Tc/Pc*alpha;
+  const b = 0.07780*R*Tc/Pc;
+  const A = a*P/(R*T*R*T);
+  const B = b*P/(R*T);
+
+  // Solve cubic
+  const c2 = -(1-B), c1 = A-3*B*B-2*B, c0 = -(A*B-B*B-B*B*B);
+  const Z = solveCubicMax(1, c2, c1, c0);
+  const lnPhi = Z-1-Math.log(Z-B)-A/(2*Math.sqrt(2)*B)*Math.log((Z+(1+Math.sqrt(2))*B)/(Z+(1-Math.sqrt(2))*B));
+  const phi = Math.exp(lnPhi);
+  const Vmol = Z*R*T/P;
+  document.getElementById('zResult').innerHTML = 
+    `Z = ${Z.toFixed(4)}  |  φ = ${phi.toFixed(4)}  |  V̂ = ${(Vmol*1e6).toFixed(1)} cm³/mol  |  f = ${(phi*P/1e6).toFixed(3)} MPa`;
+}
+
+function solveCubicMax(a,b,c,d) {
+  // Cardano / numerical
+  const p = (3*a*c-b*b)/(3*a*a);
+  const q = (2*b*b*b-9*a*b*c+27*a*a*d)/(27*a*a*a);
+  const disc = q*q/4+p*p*p/27;
+  let roots=[];
+  if(disc>0){
+    const u=Math.cbrt(-q/2+Math.sqrt(disc)), v=Math.cbrt(-q/2-Math.sqrt(disc));
+    roots.push(u+v-b/(3*a));
+  } else {
+    const m=2*Math.sqrt(-p/3);
+    const t=Math.acos(3*q/(p*m))/3;
+    const k=b/(3*a);
+    roots.push(m*Math.cos(t)-k, m*Math.cos(t-2*Math.PI/3)-k, m*Math.cos(t-4*Math.PI/3)-k);
+  }
+  return Math.max(...roots.filter(r=>r>0));
+}
+
+setTimeout(calcZ,300);
+
+// ===== CHARTS =====
+let chartsInited = false;
+function initCharts(){
+  if(chartsInited) return;
+  chartsInited=true;
+
+  // Chart 1: Z vs P for Methane
+  const R=8.314, Tc=190.6, Pc=4.60e6, omega=0.011;
+  const kap=0.37464+1.54226*omega-0.26992*omega*omega;
+  const T=300;
+  const Tr=T/Tc;
+  const alpha=Math.pow(1+kap*(1-Math.sqrt(Tr)),2);
+  const a=0.45724*R*R*Tc*Tc/Pc*alpha;
+  const b=0.07780*R*Tc/Pc;
+
+  const ps=[], zPR=[], zVdW=[], zIdeal=[];
+  for(let p=1e5;p<=20e6;p+=5e5){
+    const A=a*p/(R*T*R*T), B=b*p/(R*T);
+    const Z=solveCubicMax(1,-(1-B),A-3*B*B-2*B,-(A*B-B*B-B*B*B));
+    // vdW
+    const aV=0.2283, bV=4.28e-5; // rough for CH4
+    const ZV=solveCubicMax(p, -(p*bV+R*T), aV, -aV*bV);
+    ps.push((p/1e6).toFixed(2));
+    zPR.push(Z.toFixed(4));
+    zVdW.push(Math.max(0.5,ZV).toFixed(4));
+    zIdeal.push(1);
+  }
+
+  new Chart(document.getElementById('zChart'),{
+    type:'line',
+    data:{
+      labels:ps,
+      datasets:[
+        {label:'PR EOS',data:zPR,borderColor:'#4fc3f7',backgroundColor:'rgba(79,195,247,0.08)',tension:0.4,borderWidth:2,pointRadius:0},
+        {label:'Van der Waals',data:zVdW,borderColor:'#f57c00',backgroundColor:'rgba(245,124,0,0.06)',tension:0.4,borderWidth:2,pointRadius:0,borderDash:[6,4]},
+        {label:'Lý tưởng (Z=1)',data:zIdeal,borderColor:'#546e7a',tension:0,borderWidth:1.5,pointRadius:0,borderDash:[3,3]}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae',font:{family:'IBM Plex Mono',size:11}}}},scales:{
+      x:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Áp suất P (MPa)',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}}},
+      y:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Hệ số nén Z',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}},min:0.5,max:1.3}
+    }}
+  });
+
+  // Chart 2: phi vs P
+  const temps=[250,300,350];
+  const colors=['#ce93d8','#4fc3f7','#66bb6a'];
+  const phiDatasets = temps.map((temp,idx)=>{
+    const Tr2=temp/Tc, al=Math.pow(1+kap*(1-Math.sqrt(Tr2)),2);
+    const a2=0.45724*R*R*Tc*Tc/Pc*al;
+    const phiVals=[];
+    const pArr=[];
+    for(let p=5e5;p<=20e6;p+=5e5){
+      const A2=a2*p/(R*temp*R*temp), B2=b*p/(R*temp);
+      const Z2=solveCubicMax(1,-(1-B2),A2-3*B2*B2-2*B2,-(A2*B2-B2*B2-B2*B2*B2));
+      const lnp=Z2-1-Math.log(Math.max(0.001,Z2-B2))-A2/(2*Math.sqrt(2)*B2)*Math.log((Z2+(1+Math.sqrt(2))*B2)/(Z2+(1-Math.sqrt(2))*B2));
+      phiVals.push(Math.exp(lnp).toFixed(4));
+      if(idx===0) pArr.push((p/1e6).toFixed(1));
+    }
+    return {label:`T = ${temp} K`,data:phiVals,borderColor:colors[idx],borderWidth:2,tension:0.4,pointRadius:0,backgroundColor:'transparent'};
+  });
+
+  const pLabels2=[];
+  for(let p=5e5;p<=20e6;p+=5e5) pLabels2.push((p/1e6).toFixed(1));
+
+  new Chart(document.getElementById('phiChart'),{
+    type:'line',
+    data:{labels:pLabels2,datasets:phiDatasets},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae',font:{family:'IBM Plex Mono',size:11}}}},scales:{
+      x:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Áp suất P (MPa)',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}}},
+      y:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Hệ số fugacity φ',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}}}
+    }}
+  });
+
+  // Chart 3: Mix chart
+  const yCH4=[0,0.2,0.4,0.5,0.6,0.8,1.0];
+  // Simplified Z for mixture at 300K, 5MPa
+  const zMix=[0.841,0.856,0.871,0.877,0.882,0.892,0.901];
+  new Chart(document.getElementById('mixChart'),{
+    type:'line',
+    data:{
+      labels:yCH4,
+      datasets:[
+        {label:'Z hỗn hợp CH₄/C₃H₈',data:zMix,borderColor:'#ffd54f',backgroundColor:'rgba(255,213,79,0.06)',tension:0.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#ffd54f'},
+        {label:'Kay\'s Rule (ước tính)',data:[0.841,0.855,0.868,0.875,0.881,0.891,0.900],borderColor:'#f57c00',borderDash:[6,4],tension:0.4,borderWidth:1.5,pointRadius:0,backgroundColor:'transparent'}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{color:'#90a4ae',font:{family:'IBM Plex Mono',size:11}}}},scales:{
+      x:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Phần mol CH₄ (y_CH4)',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}}},
+      y:{ticks:{color:'#546e7a',font:{family:'IBM Plex Mono',size:10}},grid:{color:'rgba(255,255,255,0.04)'},title:{display:true,text:'Hệ số nén Z',color:'#546e7a',font:{family:'IBM Plex Mono',size:11}},min:0.82,max:0.92}
+    }}
+  });
+}
+
+// ===== QUIZ =====
+let quizAnswers={q1:false,q2:false,q3:false,q4:false,q5:false};
+let quizDone=0;
+
+function checkQ(opts,chosen,correct,fbId,qKey,explanation){
+  if(quizAnswers[qKey]!==undefined && quizAnswers[qKey]!==false) return;
+  opts.forEach(o=>o.onclick=null);
+  quizAnswers[qKey]=chosen===correct;
+  if(chosen===correct){
+    event.currentTarget.classList.add('correct');
+    document.getElementById(fbId).className='quiz-feedback show ok';
+    document.getElementById(fbId).innerHTML='✓ Chính xác! '+explanation;
+  } else {
+    event.currentTarget.classList.add('wrong');
+    document.getElementById(fbId).className='quiz-feedback show no';
+    document.getElementById(fbId).innerHTML='✗ Chưa đúng. '+explanation;
+    // highlight correct
+    const parent=event.currentTarget.parentElement;
+    parent.querySelectorAll('.quiz-option').forEach((o,i)=>{const l=o.querySelector('.quiz-opt-letter').textContent; if(l===correct) o.classList.add('correct');});
+  }
+  quizDone++;
+  if(quizDone===5){
+    const score=Object.values(quizAnswers).filter(v=>v===true).length;
+    document.getElementById('quizResult').style.display='block';
+    document.getElementById('quizScore').textContent='Điểm: '+score+' / 5';
+    const comments=['Cần ôn tập lại các khái niệm cơ bản.','Bạn đã nắm được một số khái niệm. Cần ôn thêm.','Khá tốt! Hãy ôn lại các phần còn thiếu.','Rất tốt! Bạn nắm vững hầu hết kiến thức.','Xuất sắc! Bạn đã thành thạo toàn bộ nội dung.'];
+    document.getElementById('quizComment').textContent=comments[score];
+  }
+}
+
+function checkQ1(el,c){checkQ(document.querySelectorAll('#q1block .quiz-option'),c,'B','fb1','q1','Tham số α(T) trong PR EOS điều chỉnh hằng số lực hút a theo nhiệt độ thông qua acentric factor ω, giúp mô tả chính xác tính chất của các phân tử phi cầu (non-spherical).');}
+function checkQ2(el,c){checkQ(document.querySelectorAll('#q2block .quiz-option'),c,'B','fb2','q2','Điều kiện cân bằng pha đúng là fugacity riêng phần (tương đương thế hóa học) bằng nhau cho mỗi cấu tử ở mọi pha. φ̂ᵢ có thể khác nhau giữa hai pha.');}
+function checkQ3(el,c){checkQ(document.querySelectorAll('#q3block .quiz-option'),c,'B','fb3','q3','G<sup>R</sup>/RT = ln φ là một trong những quan hệ quan trọng nhất trong nhiệt động pha khí thực, liên kết hàm thặng dư với hệ số fugacity.');}
+function checkQ4(el,c){checkQ(document.querySelectorAll('#q4block .quiz-option'),c,'B','fb4','q4','μ_JT > 0 nghĩa là nhiệt độ giảm khi áp suất giảm tại H không đổi. Đây là cơ sở của van tiết lưu Joule–Thomson trong chu trình hóa lỏng khí (Linde cycle).');}
+function checkQ5(el,c){checkQ(document.querySelectorAll('#q5block .quiz-option'),c,'B','fb5','q5','K-value tại hội tụ là Kᵢ = φ̂ᵢˡ/φ̂ᵢᵛ. Tương quan Wilson chỉ là ước tính ban đầu để khởi tạo vòng lặp. Phương trình Raoult và Henry là phương pháp γ-φ, không phải φ-φ.');}
+</script>
+</body>
+</html>
